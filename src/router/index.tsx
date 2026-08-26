@@ -2,13 +2,15 @@
 import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { ProtectedRoute } from '../components/ProtectedRoute';
 
 // 1. 使用 lazy 动态导入页面组件
 const Home = lazy(() => import('../pages/Home'));
 const About = lazy(() => import('../pages/About'));
 const NotFound = lazy(() => import('../pages/NotFound'));
+const Auth = lazy(() => import('../pages/auth/login'));
 
-// 2. 封装一个加载等待的高阶函数/组件组件
+// 2. 封装加载等待的高阶函数/组件
 const lazyLoad = (Component: React.LazyExoticComponent<React.FC>) => (
   <Suspense fallback={<div style={{ padding: '20px' }}>页面加载中...</div>}>
     <Component />
@@ -17,9 +19,20 @@ const lazyLoad = (Component: React.LazyExoticComponent<React.FC>) => (
 
 // 3. 配置路由表
 export const router = createBrowserRouter([
+  // 开放路由（无需 Token）
+  {
+    path: '/auth',
+    element: lazyLoad(Auth),
+  },
+  
+  // 受受保护路由（需要 Token 校验）
   {
     path: '/',
-    element: <Layout />,
+    element: (
+      <ProtectedRoute>
+        <Layout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
